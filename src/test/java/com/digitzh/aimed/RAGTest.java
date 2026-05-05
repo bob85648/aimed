@@ -111,10 +111,13 @@ public class RAGTest {
     public void testTokenCount() {
         String text = "这是一个示例文本，用于测试 token 长度的计算。";
         UserMessage userMessage = UserMessage.userMessage(text);
-        //计算 token 长度
-        QwenTokenCountEstimator estimator = new QwenTokenCountEstimator(System.getenv("BAILIAN_API_KEY"), "qwen-max");
-//        HuggingFaceTokenCountEstimator estimator = new HuggingFaceTokenCountEstimator();
+
+        // 直接写死 API Key（仅测试用）
+        QwenTokenCountEstimator estimator =
+                new QwenTokenCountEstimator("sk-84dedc0d02bb4c98963095476b7a5c7c", "qwen-max");
+
         int count = estimator.estimateTokenCountInMessage(userMessage);
         System.out.println("token长度：" + count);
     }
+
 }

@@ -1,0 +1,20 @@
+-- 创建支付表
+CREATE TABLE IF NOT EXISTS `payment` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+    `amount` DECIMAL(10, 2) NOT NULL COMMENT '金额',
+    `status` VARCHAR(20) DEFAULT 'UNPAID' COMMENT '支付状态: UNPAID/PAID',
+    `description` VARCHAR(255) COMMENT '费用描述',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='支付记录表';
+
+-- 创建处方表
+CREATE TABLE IF NOT EXISTS `prescription` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+    `diagnosis` VARCHAR(255) COMMENT '诊断结果',
+    `medicine` VARCHAR(255) NOT NULL COMMENT '药品名称',
+    `dosage` VARCHAR(100) COMMENT '用法用量',
+    `status` VARCHAR(20) DEFAULT 'PENDING' COMMENT '状态: PENDING/TAKEN',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '开方时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='处方记录表';

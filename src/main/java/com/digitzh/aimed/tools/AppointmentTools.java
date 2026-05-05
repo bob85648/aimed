@@ -6,26 +6,31 @@ import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class AppointmentTools {
     @Autowired
     private AppointmentService appointmentService;
 
+
     @Tool(name="预约挂号", value = "根据参数，先执行工具方法queryDepartment查询是否可预约，并直接给用户回答是否可预约，并让用户确认所有预约信息，用户确认后再进行预约。如果用户没有提供具体的医生姓名，请从\n" +
             "向量存储中找到一位医生。")
+
     public String bookAppointment(Appointment appointment){
-        //查找数据库中是否包含对应的预约记录
+        System.out.println("DEBUG: 正在尝试预约: " + appointment); // 打印入参
+
         Appointment appointmentDB = appointmentService.getOne(appointment);
+        System.out.println("DEBUG: 数据库查询结果: " + appointmentDB); // 打印查询结果
         if(appointmentDB == null){
-            appointment.setId(null);//防止大模型幻觉设置了id
-            if(appointmentService.save(appointment)){
-                return "预约成功，并返回预约详情";
-            }else{
-                return "预约失败";
-            }
+            // 没有找到重复预约，执行保存操作
+            System.out.println("DEBUG: 执行保存操作");
+            appointmentService.save(appointment);
+            return "预约成功";
+        } else {
+            System.out.println("DEBUG: 发现重复预约，跳过保存");
+            return "您在相同的科室和时间已有预约";
         }
-        return "您在相同的科室和时间已有预约";
     }
 
     @Tool(name="取消预约挂号", value = "根据参数，查询预约是否存在，如果存在则删除预约记录并返回取消预约成功，否则返回取消预约失败")
